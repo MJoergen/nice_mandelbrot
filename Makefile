@@ -226,8 +226,11 @@ docs/stage%.png: build/test/stage%.out tools/screenshot.py tools/words.py
 BOARD = $(PYTHON) tools/board.py $(BOARDLINK)
 
 BOARD_STAGE ?= 4
+# NiceMonMEGA65's load is nicemon.py load from its V2.5.1 on, and load.py
+# before.
+NICEMON_LOAD = $(if $(wildcard $(NICEMON)/tools/nicemon.py),$(NICEMON)/tools/nicemon.py load,$(NICEMON)/tools/load.py)
 board-run: build/mega65/stage$(BOARD_STAGE).bin
-	$(PYTHON) $(NICEMON)/tools/load.py $(BOARDLINK) --monitor $<
+	$(PYTHON) $(NICEMON_LOAD) $(BOARDLINK) --monitor $<
 
 # Stages 2 to 4 on the board, as make test runs the MEGA65 builds in
 # niceemu: with no keys, and after the keys of KEYS. Stage 4 needs the

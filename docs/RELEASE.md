@@ -162,10 +162,10 @@ stage 3.
 
     gh release download V1.2 --dir build/release/V1.2
 
-Without the card at hand, `tools/load.py` of NiceMonMEGA65 loads them
-over the link:
+Without the card at hand, `tools/nicemon.py load` of NiceMonMEGA65
+(`tools/load.py` before its V2.5.1) loads them over the link:
 
-    python3 ../NiceMonMEGA65/tools/load.py --eth 192.168.1.65 --monitor \
+    python3 ../NiceMonMEGA65/tools/nicemon.py load --eth 192.168.1.65 --monitor \
         build/release/V1.2/nice_mandelbrot_1.2.bin
 
 A tag is never moved, and a release is not deleted. A fix is the next

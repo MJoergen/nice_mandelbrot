@@ -49,30 +49,39 @@ SCREEN_WORDS = 16000
 FONT_RANGES = [(0xFFFFFF86, 1), (0xFFFE0000, 8192), (0xFFFE2000, 8192), (0xFFFFFF87, 1)]
 
 
-# The module of NiceMonMEGA65's tools with the debug link: boardlink.py
-# from its V1.9 on, nicelink.py before
-LINK_MODULES = ("boardlink", "nicelink")
+# The modules of NiceMonMEGA65's tools with the debug link and the load,
+# as paths under tools/: lib/boardlink.py and lib/load.py from its V2.5.1
+# on, boardlink.py and load.py from its V1.9 on, and nicelink.py and
+# load.py before
+LINK_MODULES = (("lib.boardlink", "lib.load"), ("boardlink", "load"), ("nicelink", "load"))
 
 
-def tools_dir(nicemon: str | None) -> str:
+def module_path(tools: str, module: str) -> str:
+    return os.path.join(tools, *module.split(".")) + ".py"
+
+
+def link_modules(nicemon: str | None) -> tuple[str, tuple[str, str]]:
+    """The tools/ of the checkout of NiceMonMEGA65, and the names of its
+    modules with the link and the load."""
     d = nicemon or os.environ.get("NICEMON") or os.path.join(
         os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "..", "NiceMonMEGA65")
     tools = os.path.join(d, "tools")
-    if not any(os.path.exists(os.path.join(tools, m + ".py")) for m in LINK_MODULES):
-        sys.exit(f"board.py: {tools}/boardlink.py not found; --nicemon DIR or NICEMON=DIR "
-                 "names a checkout of NiceMonMEGA65")
-    return tools
+    for modules in LINK_MODULES:
+        if os.path.exists(module_path(tools, modules[0])):
+            return tools, modules
+    sys.exit(f"board.py: {tools}/lib/boardlink.py not found; --nicemon DIR or NICEMON=DIR "
+             "names a checkout of NiceMonMEGA65")
 
 
 class Board:
     """A program under the monitor on the board, as a console."""
 
     def __init__(self, nicemon: str | None, link_args: list[str], binfile: str):
-        tools = tools_dir(nicemon)
+        tools, (link_module, load_module) = link_modules(nicemon)
         sys.path.insert(0, tools)
-        import load as loader  # noqa: E402  NiceMonMEGA65/tools/load.py
-        nicelink = importlib.import_module(next(
-            m for m in LINK_MODULES if os.path.exists(os.path.join(tools, m + ".py"))))
+        # The link first, which puts nice_cpu's debugger/ on the path for the load
+        nicelink = importlib.import_module(link_module)
+        loader = importlib.import_module(load_module)
 
         self.nicelink = nicelink
         ap = argparse.ArgumentParser(prog="board.py")

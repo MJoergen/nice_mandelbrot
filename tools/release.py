@@ -152,8 +152,10 @@ def cmd_preflight(_: argparse.Namespace) -> int:
     ok &= say((ROOT / "deps" / f"nice_cpu-{tag}").is_dir(), f"deps/nice_cpu-{tag} is there (make deps)")
     nicemon = nicemon_dir()
     tools = nicemon / "tools"
-    # load.py and the debug link, which tools/board.py imports
-    ok &= say((tools / "load.py").is_file()
+    # The load and the debug link, which tools/board.py imports: in lib/
+    # from NiceMonMEGA65 V2.5.1 on, and in tools/ before
+    ok &= say((tools / "lib" / "load.py").is_file() and (tools / "lib" / "boardlink.py").is_file()
+              or (tools / "load.py").is_file()
               and any((tools / m).is_file() for m in ("boardlink.py", "nicelink.py")),
               f"NiceMonMEGA65 is at {nicemon} (NICEMON), for the board")
     if shutil.which("gh"):

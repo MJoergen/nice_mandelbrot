@@ -211,7 +211,8 @@ UART (`PORT=DEVICE`):
     make release-check   # board-test, and the stamp of a release (docs/RELEASE.md)
 
 Stage 4 of `board-test` needs NiceMonMEGA65 V2.3 on the MEGA65, with
-the chunky mode.
+the chunky mode. The board targets take the tools of NiceMonMEGA65
+V2.5.1 and later, in `tools/lib/`, and those of older releases.
 
 Each program draws the picture a row of cells at a time, then writes
 the iterations, cycles, instructions, and microseconds it took to the
