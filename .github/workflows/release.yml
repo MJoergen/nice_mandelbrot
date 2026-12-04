@@ -1,7 +1,8 @@
 name: release
 
-# The GitHub release of a tag Vmajor.minor, with two files for the
-# MEGA65: stage 4, nice_mandelbrot_MAJOR.MINOR.bin, and stage 3,
+# The GitHub release of a tag Vmajor.minor, with three files for the
+# MEGA65: stage 5, nice_mandelbrot_MAJOR.MINOR.bin, stage 4,
+# nice_mandelbrot_MAJOR.MINOR_stage4.bin, and stage 3,
 # nice_mandelbrot_MAJOR.MINOR_stage3.bin. The tag comes from
 # tools/release.py tag (docs/RELEASE.md step 6), after test.yml passed
 # on its commit and the stamp of the board, so this workflow runs only
@@ -41,4 +42,5 @@ jobs:
             --title "$(head -n 1 "$RUNNER_TEMP/section.md")" \
             --notes-file "$RUNNER_TEMP/notes.md" \
             "build/dist/nice_mandelbrot_${GITHUB_REF_NAME#V}.bin" \
+            "build/dist/nice_mandelbrot_${GITHUB_REF_NAME#V}_stage4.bin" \
             "build/dist/nice_mandelbrot_${GITHUB_REF_NAME#V}_stage3.bin"

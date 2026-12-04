@@ -7,22 +7,30 @@ the [NICE CPU](https://github.com/MJoergen/nice_cpu) on the MEGA65, and in
 `niceemu`. It is written in C first, and later in NICE BASIC, the
 interpreter planned for the ROM of NiceMonMEGA65.
 
-![Stage 4, the Mandelbrot set at 160×100 in the chunky mode](docs/stage4.png)
+![Stage 5, the Mandelbrot set at 320×256 in the bitmap mode](docs/stage5.png)
 
-Stage 4 at 160×100, 1280×800 pixels, drawn from the screen that niceemu
-dumps after the run, with the name and the version in the top right
-corner.
+Stage 5 at 320×256, 1280×1024 pixels, drawn from the screen that
+niceemu dumps after the run, with the name and the version in the top
+right corner.
 
 ## Download
 
 Each [release](https://github.com/MJoergen/nice_mandelbrot/releases)
 has a file for the MEGA65, such as `nice_mandelbrot_1.2.bin` of V1.2:
-stage 2 in V1.0, stage 3 in V1.1, and stage 4, in the chunky mode, from
-V1.2 on. Stage 4 needs the monitor of NiceMonMEGA65 V2.3 or later, on
-the MEGA65 (The chunky mode, below). From V1.2 on, a release also has
-stage 3 as `nice_mandelbrot_1.2_stage3.bin`, for NiceMonMEGA65 V2.1
-or later, and for the Nexys4DDR. Copy the file into the folder `NICE`
-of the SD card, and at the monitor's prompt type
+stage 2 in V1.0, stage 3 in V1.1, stage 4, in the chunky mode, in
+V1.2, and stage 5, in the bitmap mode, from V1.3 on.
+Stage 5 needs NiceMonMEGA65 V3.2 or later, and stage 4 V2.3 or later,
+on the MEGA65 (The chunky mode and The bitmap mode, below). A release
+also has stage 3 as `nice_mandelbrot_1.2_stage3.bin`, from V1.2 on, for
+NiceMonMEGA65 V2.1 or later, and for the Nexys4DDR, and from V1.3 on
+stage 4 as `nice_mandelbrot_1.3_stage4.bin`. Copy the file into the
+folder `NICE` of the SD card. Under NiceMonMEGA65 V3.x, which starts in
+BASIC, type
+
+    LOAD "NICE_MANDELBROT_1.3.BIN"
+    SYS 0x8000
+
+and under V2.x, at the monitor's prompt,
 
     load nice_mandelbrot_1.2.bin
     r
@@ -54,8 +62,8 @@ inner loop off the floating-point unit, whose `MUL` takes some 20 cycles.
 
 ## The resolutions
 
-The screen is 80×25 characters, each 16×32 pixels, so 1280×800 pixels.
-There are four stages:
+The screen is 80×25 characters, each 16×32 pixels, so 1280×800 pixels,
+and from NiceMonMEGA65 V3.2 on 80×32, 1280×1024. There are five stages:
 
 | Stage | Resolution | How a point is drawn | Pixel shape on the screen |
 |---|---|---|---|
@@ -63,15 +71,19 @@ There are four stages:
 | 2 | 80×50 | a glyph of 2×1 blocks, the upper half block, in the font RAM | 16×16 |
 | 3 | 160×100 | a font of 2×4 blocks, the octants, in the font RAM | 8×8 |
 | 4 | 160×100 | one screen word per point, in the chunky mode of the screen | 8×8 |
+| 5 | 320×256 | one byte per point, four to a screen word, in the bitmap mode | 4×4 |
 
 In stage 1 the points are twice as tall as they are wide, so the step
 in the imaginary direction is twice the step in the real one. In
-stages 2 to 4 they are square, and the two steps are the same.
+stages 2 to 5 they are square, and the two steps are the same.
 
 Stage 4 needs the chunky mode of the screen, which nice_cpu has from
 V2.3 on (its DEVICES.md §1.10), and NiceMonMEGA65 from its V2.3 on, on
-the MEGA65 only. Stages 1 to 3 run on NiceMonMEGA65 V2.1 and later, on
-the MEGA65 and the Nexys4DDR.
+the MEGA65 only. Stage 5 needs the bitmap mode, which nice_cpu and
+NiceMonMEGA65 have from V3.2 on (DEVICES.md §1.12), on the MEGA65 only.
+Stages 1 to 3 run on NiceMonMEGA65 V2.1 and later, on the MEGA65 and the
+Nexys4DDR. Stages 1 to 4 draw the 25 rows of the older screen, and
+leave the last 7 rows of NiceMonMEGA65 V3.2 blank; stage 5 fills all 32.
 
 ![Stage 2, the Mandelbrot set at 80×50](docs/stage2.png)
 
@@ -136,6 +148,42 @@ The font is not shown in the mode, so the label in the top right corner
 is drawn in the points, in capitals of 3×5 points, white on black:
 `NICE_MANDELBROT V1.2`.
 
+### The bitmap mode
+
+![Stage 5, the Mandelbrot set at 320×256 in the bitmap mode](docs/stage5.png)
+
+Stage 5 doubles the points of stage 4 in each direction, and fills the
+whole 1280×1024 of the screen's 32 rows: in the bitmap mode (nice_cpu's
+DEVICES.md §1.12), the screen is 320×256 points of 4×4 pixels. A point
+is a byte, the index of its color in a palette of 256 colors of 24 bits
+at `0xFFFD2000`, and a screen word holds four, the leftmost in bits
+7..0. So the program computes four points, and writes their word. The
+view starts with the real part from −2.0 to 1.0, as in the other
+stages, and the imaginary part from −1.2 to 1.2.
+
+The colors are smooth, and use the whole palette. A point outside the
+set has the count ν = n + 1 − log₂(log₂ |z|), with n its count and z
+where it escaped, which grows without steps from point to point instead
+of in whole counts. Its place in a cycle of 16 counts picks one of 254
+indexes, 1 to 254, whose colors go through the 16 colors of the other
+stages, a count apart, and between them in steps. So the bands of the
+other stages become gradients. Index 0 is black, the set, and index 255
+white, for the label. The logarithms are in the fixed point, from a
+table of 33 entries, within 2/10000 of log₂, so the host computes the
+same indexes as the NICE builds. They take some 100 instructions a
+point outside the set. The program writes all 256 colors before it
+draws, after it has cleared the screen, whose text would otherwise show
+as points.
+
+The program writes 2 to the mode word at `0xFFFFFF87` and reads it back.
+A system without the mode, such as NiceMonMEGA65 before V3.2, or the
+Nexys4DDR, reads 0. The program then writes
+
+    nice_mandelbrot stage 5: the screen has no bitmap mode, which NiceMonMEGA65 has from V3.2 on, on the MEGA65
+
+to the console and returns 1, and the screen stays as it was. The label
+is that of stage 4, in its font of 3×5 points, each now 4×4 pixels.
+
 ## Estimated running times
 
 The estimate counts iterations and the cycles of one iteration on the
@@ -181,7 +229,7 @@ Notes on the estimate:
 
 ## Building and running
 
-Stages 1 to 4 build with the toolchain of
+Stages 1 to 5 build with the toolchain of
 [nice_cpu](https://github.com/MJoergen/nice_cpu) V3.2, which `make deps`
 fetches into `deps/`, with niceemu from that release's files, and need
 clang with the wasm32 target, `wasm-ld`, and `llvm-ar`. `NICE_CPU=DIR`
@@ -191,28 +239,30 @@ and `NICEEMU=PATH` use a local checkout and niceemu instead.
     make all     # build/nice/stageN.bin for niceemu, build/mega65/stageN.bin
                  # for the MEGA65's monitor at 0x8000, build/host/mandel_host
     make test    # both NICE builds of each stage in niceemu, their screens
-                 # and glyphs or mode compared with the host's, also after a
-                 # series of keys
-    make run     # stage 2 in niceemu, its screen printed in color (STAGE=1, 3, or 4)
-    make explore # stage 2 in niceemu's window, to pan and zoom (STAGE=3 or 4
-                 # for stage 3 or 4; fetches niceemu's window build)
-    make screenshot  # docs/stage2.png to docs/stage4.png, the screens in niceemu
+                 # and glyphs, mode, or palette compared with the host's, also
+                 # after a series of keys
+    make run     # stage 2 in niceemu, its screen printed in color (STAGE=1, 3, 4, or 5)
+    make explore # stage 2 in niceemu's window, to pan and zoom (STAGE=3 to 5
+                 # for stages 3 to 5; fetches niceemu's window build)
+    make screenshot  # docs/stage2.png to docs/stage5.png, the screens in niceemu
                  # (needs Pillow)
-    make dist    # build/dist/nice_mandelbrot_1.2.bin, stage 4, and
-                 # nice_mandelbrot_1.2_stage3.bin, the files of a release (VERSION=V1.2)
+    make dist    # build/dist/nice_mandelbrot_1.3.bin, stage 5,
+                 # nice_mandelbrot_1.3_stage4.bin, and nice_mandelbrot_1.3_stage3.bin,
+                 # the files of a release (VERSION=V1.3)
 
 On the MEGA65 under NiceMonMEGA65's monitor, with a checkout of
 NiceMonMEGA65 for its tools (`NICEMON=DIR`, `../NiceMonMEGA65` by
 default), and the board on its Ethernet port (`ETH=IP`) or its debug
 UART (`PORT=DEVICE`):
 
-    make board-run       # stage 4 on the board (BOARD_STAGE=3 for stage 3)
-    make board-test      # stages 2 to 4 on the board, their screens compared with the host's
+    make board-run       # stage 5 on the board (BOARD_STAGE=2 to 4 for the others)
+    make board-test      # stages 2 to 5 on the board, their screens compared with the host's
     make release-check   # board-test, and the stamp of a release (docs/RELEASE.md)
 
 Stage 4 of `board-test` needs NiceMonMEGA65 V2.3 on the MEGA65, with
-the chunky mode. The board targets take the tools of NiceMonMEGA65
-V2.5.1 and later, in `tools/lib/`, and those of older releases.
+the chunky mode, and stage 5 V3.2, with the bitmap mode. The board
+targets take the tools of NiceMonMEGA65 V2.5.1 and later, in
+`tools/lib/`, and those of older releases.
 
 Each program draws the picture a row of cells at a time, then writes
 the iterations, cycles, instructions, and microseconds it took to the
@@ -220,22 +270,22 @@ console's line, and waits for a key. In stage 1, any key clears the
 screen and returns. At the end of the console's input, as in niceemu,
 it returns at once.
 
-### Pan and zoom in stages 2 to 4
+### Pan and zoom in stages 2 to 5
 
-Stages 2 to 4 take these keys:
+Stages 2 to 5 take these keys:
 
 | Key | Action |
 |---|---|
-| ← → ↑ ↓ | Pan by a tenth of the width, 8 points in stage 2 and 16 in stages 3 and 4 |
+| ← → ↑ ↓ | Pan by a tenth of the width, 8 points in stage 2, 16 in stages 3 and 4, and 32 in stage 5 |
 | `+` or `=` | Zoom in, twice, about the middle |
 | `-` or `_` | Zoom out, twice |
 | `0` | The whole set again |
-| `q` | Show the character ROM again, or the text in stage 4, clear the screen, and return |
+| `q` | Show the character ROM again, or the text in stages 4 and 5, clear the screen, and return |
 
 The cursor keys are the xterm sequences `ESC [ A` to `ESC [ D`, which
 niceemu's window and the MEGA65's keyboard send, and also `ESC O A` to
 `ESC O D`. Other sequences, such as those of the function keys, do
-nothing. After each row of cells, or of points in stage 4, the program reads the keys that wait,
+nothing. After each row of cells, or of points in stages 4 and 5, the program reads the keys that wait,
 and a key that moves the view starts the new picture at once. So a key
 held down does not queue up pictures, and only whole pictures write
 their figures.
@@ -243,8 +293,10 @@ their figures.
 Each zoom in halves the step between points, from 3/80 at the start
 down to 2⁻²⁴, after 19 zooms, where the points are a step of the fixed
 point apart. Stages 3 and 4 show the same part of the plane at each zoom,
-with points half as far apart, from 3/160, so they reach 2⁻²⁴ after 18. Each also adds 64 to the highest count, 256 at the start,
-so that the border of the set keeps its detail: 1472 at the deepest. One
+with points half as far apart, from 3/160, so they reach 2⁻²⁴ after 18,
+and stage 5 from 3/320, after 17. Each also adds 64 to the highest count, 256 at the start,
+so that the border of the set keeps its detail: 1472 at the deepest, and
+1344 in stage 5. One
 zoom out from the start is allowed, to a width of 6, and the view stays
 inside −4 to 4 on both axes, where the fixed point cannot overflow
 (`src/mandel.h`).
@@ -261,25 +313,28 @@ The files:
   fraction bits, and the colors. On NICE each product is one of the math
   unit, through `nice_poke` and `nice_peek`; on the host it is a 64-bit
   product in C, with the same bits.
-- `src/view.c`, `src/view.h`: the view of stages 2 to 4, and the keys
+- `src/view.c`, `src/view.h`: the view of stages 2 to 5, and the keys
   that pan and zoom it, for NICE and for the host.
 - `src/label.c`, `src/label.h`: the name and the version in the top
-  right corner of stages 2 to 4, for NICE and for the host, in the ROM's
-  letters, or in stage 4 in a font of 3×5 points. The version is
+  right corner of stages 2 to 5, for NICE and for the host, in the ROM's
+  letters, or in stages 4 and 5 in a font of 3×5 points. The version is
   `git describe`'s, in `build/gen/version.c`, or the tag's in a
   release.
-- `src/stage1.c` to `src/stage4.c`: the stages, for
-  NICE. The octants' colors and glyphs of stage 3 are in `src/mandel.c`
-  and `src/mandel.h`, shared with the host.
+- `src/stage1.c` to `src/stage5.c`: the stages, for
+  NICE. The octants' colors and glyphs of stage 3, and the palette of
+  stage 5, are in `src/mandel.c` and `src/mandel.h`, shared with the
+  host.
 - `src/report.c`, `src/report.h`: the figures of a run, written to the
   console's register, so that under the monitor they go to the line and
   not over the picture.
 - `src/host.c`: the stages on the host, as characters, or as the
   screen words of the NICE builds, for `make test`. `--keys` applies a
-  series of keys to the view of stages 2 to 4 first, and `--setup`
-  prints the stage's glyphs in the font RAM, or the mode word of stage 4.
+  series of keys to the view of stages 2 to 5 first, and `--setup`
+  prints the stage's glyphs in the font RAM, the mode word of stage 4,
+  or the mode word and the palette of stage 5.
 - `tools/screenshot.py`: a screen as a PNG, its cells drawn
-  from the font RAM, or its points in the chunky mode, for `make screenshot`.
+  from the font RAM, or its points in the chunky or the bitmap mode, for
+  `make screenshot`.
 - `tools/words.py`: the words of a dump of niceemu or the board, by
   address, for the tests.
 - `tools/board.py`: a program under the monitor on the board, as its
@@ -290,12 +345,13 @@ The files:
 
 ## Status
 
-Stages 1 to 4 are written and run in niceemu, stages 2 to 4 with pan
-and zoom. Stage 4 is the file of a release, with stage 3 beside it;
-`make board-test` runs stages 2 to 4 on the board, where stages 3 and 4
-draw the whole set in 0.16 s and 0.15 s. The NICE BASIC version is not
-written yet.
-In niceemu, stages 2 to 4 with the label of V1.0:
+Stages 1 to 5 are written and run in niceemu, stages 2 to 5 with pan
+and zoom. Stage 5 is the file of a release from V1.3 on, with stages 4 and
+3 beside it; `make board-test` runs stages 2 to 5 on the board, under
+NiceMonMEGA65 V3.2, where stages 3 and 4 draw the whole set in 0.15 s,
+and stage 5 in 0.79 s. The NICE BASIC version is not written yet.
+In niceemu, stages 2 to 4 with the label of V1.0, and stage 5 with the
+label of a build after V1.2:
 
 | Stage | Count | Per point | Instructions | At 54 million a second | Without the test |
 |---|---|---|---|---|---|
@@ -303,6 +359,7 @@ In niceemu, stages 2 to 4 with the label of V1.0:
 | 2, 80×50 | 297 888 | 74 | 2 366 225 | ≈ 0.044 s | 11 937 338 |
 | 3, 160×100 | 1 191 390 | 74 | 10 592 221 | ≈ 0.20 s | 49 041 256 |
 | 4, 160×100 chunky | 1 191 390 | 74 | 9 773 295 | ≈ 0.18 s | 48 222 330 |
+| 5, 320×256 bitmap | 4 829 349 | 59 | 51 020 203 | ≈ 0.94 s | 204 669 954 |
 
 The count is the total of the points' counts, as the programs report it
 under `iterations`: a point in the main cardioid or the period-2 bulb
@@ -320,7 +377,9 @@ measures.
 Stages 2 and 3 also write the font RAM, 8192 words, before they start
 the clock: stage 2 copies the character ROM, and stage 3 its first half
 and the octants. Stage 4 writes no font, and needs no choice of two
-colors a cell, so it runs some 8% fewer instructions than stage 3. The label in the
+colors a cell, so it runs some 8% fewer instructions than stage 3.
+Stage 5 has five times the points of stage 4, and its smooth colors
+cost some 16% of its instructions. The label in the
 top right corner costs some 20 000 instructions a picture.
 
 ## License

@@ -1,19 +1,21 @@
 /***************************************************************
- * host.c: stages 1 to 4 on the host, for checking the NICE builds.
+ * host.c: stages 1 to 5 on the host, for checking the NICE builds.
  *
  *     mandel_host STAGE [--keys KEYS] [--words | --count | --setup]
  *
  * With no mode it prints the points in characters, by count. --words
  * prints the screen words that the NICE build writes, one per line, in
- * hex, 2000 in stages 1 to 3 and 16000 in stage 4, and --count the
- * total of the iterations. In stages 2 to 4 both have the label of
- * label.h in the top right corner. --setup, for stages 2 to 4, prints
- * the other words that the NICE build writes for its screen: in stages
- * 2 and 3 its glyphs in the font RAM from code 0x80, and then its font
- * base, and in stage 4 the screen's mode word.
+ * hex, 2000 in stages 1 to 3, 16000 in stage 4, and 20480 in stage 5,
+ * and --count the total of the iterations. In stages 2 to 5 both have
+ * the label of label.h in the top right corner. --setup, for stages 2
+ * to 5, prints the other words that the NICE build writes for its
+ * screen: in stages 2 and 3 its glyphs in the font RAM from code 0x80,
+ * and then its font base, in stage 4 the screen's mode word, and in
+ * stage 5 the mode word and then the 256 words of the palette.
  *
- * STAGE is 1, 80x25, 2, 80x50, 3, 160x100 in octants, or 4, 160x100
- * in the chunky mode. --keys, for stages 2 to 4, applies the bytes of KEYS to the view first (view.h), as the
+ * STAGE is 1, 80x25, 2, 80x50, 3, 160x100 in octants, 4, 160x100 in
+ * the chunky mode, or 5, 320x256 in the bitmap mode. --keys, for stages
+ * 2 to 5, applies the bytes of KEYS to the view first (view.h), as the
  * NICE build does when they are its input: the picture is that of the
  * view after the last key. A q in KEYS is an error, as the NICE build then clears the
  * screen. The counts are those of the NICE builds, as mandel.c computes
@@ -129,7 +131,7 @@ static unsigned long draw4(const struct view *v, enum mode mode)
         for (int x = 0; x < COLS4; ++x)
         {
             int count = mandel_count(view_re(v, x), b, v->max_iter);
-            int bit = label_bit(x, y);
+            int bit = label_bit(x, y, COLS4);
 
             iterations += (unsigned long) count;
             if (mode == WORDS)
@@ -146,12 +148,53 @@ static unsigned long draw4(const struct view *v, enum mode mode)
     return iterations;
 }
 
-// The other words that stage 2, 3, or 4 writes for its screen: in
+// Stage 5: four points a screen word, printed as a line of COLS5
+// characters for each row, the label as in stage 4. Returns the total
+// of the counts.
+static unsigned long draw5(const struct view *v, enum mode mode)
+{
+    unsigned long iterations = 0;
+
+    for (int y = 0; y < ROWS5; ++y)
+    {
+        int32_t b = view_im(v, y);
+        char line[COLS5 + 1];
+        unsigned p[4];
+
+        for (int x = 0; x < COLS5; ++x)
+        {
+            int32_t r2;
+            int count = mandel_escape(view_re(v, x), b, v->max_iter, &r2);
+            int bit = label_bit(x, y, COLS5);
+
+            iterations += (unsigned long) count;
+            p[x % 4] = label_index5(x, y, mandel_index5(count, r2, v->max_iter));
+            if (mode == WORDS && x % 4 == 3)
+                printf("%08x\n", (unsigned) mandel_word5(p));
+            line[x] = bit == LABEL_NONE ? shade(count, v->max_iter)
+                    : bit ? '#' : ' ';
+        }
+        line[COLS5] = 0;
+        if (mode == CHARS)
+            printf("%s\n", line);
+    }
+    return iterations;
+}
+
+// The other words that stage 2, 3, 4, or 5 writes for its screen: in
 // stages 2 and 3 its glyphs in the font RAM from code 0x80,
 // GLYPH_HALF or GLYPH_OCTANT, then the font base, which shows the RAM,
-// and in stage 4 the mode word, the chunky mode.
+// in stage 4 the mode word, the chunky mode, and in stage 5 the mode
+// word, the bitmap mode, and the palette.
 static void setup(int stage)
 {
+    if (stage == 5)
+    {
+        printf("%08x\n", 2u);
+        for (unsigned i = 0; i < PALETTE5_SIZE; ++i)
+            printf("%08x\n", (unsigned) mandel_palette5(i));
+        return;
+    }
     if (stage == 4)
     {
         printf("%08x\n", 1u);
@@ -166,7 +209,7 @@ static void setup(int stage)
 
 static int usage(const char *name)
 {
-    fprintf(stderr, "usage: %s 1|2|3|4 [--keys KEYS] [--words | --count | --setup]\n",
+    fprintf(stderr, "usage: %s 1|2|3|4|5 [--keys KEYS] [--words | --count | --setup]\n",
             name);
     return 1;
 }
@@ -180,7 +223,7 @@ int main(int argc, char *argv[])
     unsigned long iterations = 0;
 
     if (strcmp(stage, "1") && strcmp(stage, "2") && strcmp(stage, "3")
-        && strcmp(stage, "4"))
+        && strcmp(stage, "4") && strcmp(stage, "5"))
         return usage(argv[0]);
     for (int i = 2; i < argc; ++i)
     {
@@ -232,8 +275,10 @@ int main(int argc, char *argv[])
             view_init(&v, COLS, ROWS2);
         else if (*stage == '3')
             view_init(&v, COLS3, ROWS3);
-        else
+        else if (*stage == '4')
             view_init(&v, COLS4, ROWS4);
+        else
+            view_init(&v, COLS5, ROWS5);
         for (const char *k = keys ? keys : ""; *k; ++k)
         {
             if (view_key(&v, (unsigned char) *k) == VIEW_QUIT)
@@ -243,7 +288,8 @@ int main(int argc, char *argv[])
             }
         }
         iterations = *stage == '2' ? draw2(&v, mode)
-                   : *stage == '3' ? draw3(&v, mode) : draw4(&v, mode);
+                   : *stage == '3' ? draw3(&v, mode)
+                   : *stage == '4' ? draw4(&v, mode) : draw5(&v, mode);
     }
     if (mode == COUNT)
         printf("%lu\n", iterations);

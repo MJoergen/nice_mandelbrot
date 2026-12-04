@@ -1,11 +1,11 @@
 /***************************************************************
- * label.h: the label in the top right corner of stages 2 to 4, the
+ * label.h: the label in the top right corner of stages 2 to 5, the
  * name and the version, such as "nice_mandelbrot V1.0".
  *
  * In stages 2 and 3 the label is drawn in the character ROM's glyphs,
  * which they copy into the font RAM, in white on black, after a blank.
- * Stage 4 shows no font, so there it is drawn in its pixels, in
- * capitals of 3x5 pixels, white on black: NICE_MANDELBROT V1.0. It
+ * Stages 4 and 5 show no font, so there it is drawn in their points,
+ * in capitals of 3x5 points, white on black: NICE_MANDELBROT V1.0. It
  * covers the cells or the pixels at the end of the top row, whose
  * points are still computed, so the iterations are those of the whole
  * picture.
@@ -33,14 +33,20 @@ char label_char(int row, int col);
 // elsewhere.
 uint32_t label_cell(int row, int col, uint32_t word);
 
-// Stage 4: whether the pixel (x, y) of the 160x100 of the chunky mode
-// is in the label, and if so, whether it is set, white, rather than
-// clear, black. LABEL_NONE where the label is not.
+// Stages 4 and 5: whether the point (x, y) of a screen cols points
+// wide, COLS4 in the chunky mode and COLS5 in the bitmap mode, is in
+// the label, and if so, whether it is set, white, rather than clear,
+// black. LABEL_NONE where the label is not.
 #define LABEL_NONE  (-1)
 #define LABEL_ROWS4 7
-int label_bit(int x, int y);
+int label_bit(int x, int y, int cols);
 
-// The pixel word of (x, y): the label's where it is, and word elsewhere.
+// Stage 4: the pixel word of (x, y): the label's where it is, and word
+// elsewhere.
 uint32_t label_pixel(int x, int y, uint32_t word);
+
+// Stage 5: the palette index of (x, y): the label's, INDEX5_WHITE or
+// INDEX5_BLACK, where it is, and index elsewhere.
+unsigned label_index5(int x, int y, unsigned index);
 
 #endif

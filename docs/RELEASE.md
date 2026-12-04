@@ -14,7 +14,7 @@ own, not those of nice_cpu or NiceMonMEGA65. Each release's notes name
 the nice_cpu tag it is built with, and the NiceMonMEGA65 release it was
 checked on and needs.
 
-Stages 2 to 4 show the version in the top right corner of the screen,
+Stages 2 to 5 show the version in the top right corner of the screen,
 `nice_mandelbrot V1.0`. A build of a tagged commit shows the tag. Other
 builds show what `git describe` says, such as `V1.0-3-g55970b7`, with
 `-dirty` for a changed tree. The release workflow sets `VERSION` to the
@@ -24,14 +24,16 @@ tag.
 
 - An annotated tag, whose message is the tag's section of
   [RELEASE_NOTES.md](../RELEASE_NOTES.md).
-- A GitHub release with that section as its text, and two files for
-  NiceMonMEGA65's monitor: `nice_mandelbrot_1.2.bin`, stage 4, which
-  needs the chunky mode of NiceMonMEGA65 V2.3 or later on the MEGA65,
-  and `nice_mandelbrot_1.2_stage3.bin`, stage 3, for NiceMonMEGA65 V2.1
-  or later and the Nexys4DDR. Their names are long names, which the
+- A GitHub release with that section as its text, and three files for
+  NiceMonMEGA65's monitor: `nice_mandelbrot_1.3.bin`, stage 5, which
+  needs the bitmap mode of NiceMonMEGA65 V3.2 or later on the MEGA65,
+  `nice_mandelbrot_1.3_stage4.bin`, stage 4, which needs the chunky
+  mode of V2.3 or later on the MEGA65, and
+  `nice_mandelbrot_1.3_stage3.bin`, stage 3, for NiceMonMEGA65 V2.1 or
+  later and the Nexys4DDR. Their names are long names, which the
   monitor's `load` takes from the SD card from NiceMonMEGA65 V2.1 on.
   Up to V1.1, a release had one file, stage 2 in V1.0 and stage 3 in
-  V1.1.
+  V1.1, and V1.2 had two, stage 4 and stage 3.
 
 `make dist` makes them in `build/dist/`.
 
@@ -44,8 +46,8 @@ tag.
 - A MEGA65 under NiceMonMEGA65's monitor, at the release whose notes
   will be named, on its Ethernet port (`ETH=IP`) or its debug UART
   (`PORT=DEVICE`), and a checkout of NiceMonMEGA65 for its tools
-  (`NICEMON=DIR`, `../NiceMonMEGA65` by default). Stage 4 needs the
-  chunky mode of the screen, which NiceMonMEGA65 has from V2.3 on, so
+  (`NICEMON=DIR`, `../NiceMonMEGA65` by default). Stage 5 needs the
+  bitmap mode of the screen, which NiceMonMEGA65 has from V3.2 on, so
   `make board-test` needs that monitor or a later one.
 
 ## 1. Prepare
@@ -92,9 +94,9 @@ on the commit is the same evidence, but run it locally too:
     make release-check ETH=192.168.1.65     # or PORT=/dev/ttyUSB3
 
 This runs `release.py check`: on a clean tree, `make board-test`, which
-runs stages 2 to 4 on the board under the monitor, with no keys and
-after the keys of `make test`, and compares their screens, their glyphs
-or the mode, and their iterations with the host's, as `make test` does in niceemu. The logs
+runs stages 2 to 5 on the board under the monitor, with no keys and
+after the keys of `make test`, and compares their screens, their glyphs,
+the mode, or the palette, and their iterations with the host's, as `make test` does in niceemu. The logs
 are in `build/release/`, and the runs' output and dumps in
 `build/board/`. Then it writes `build/release/stamp.json` with the
 commit, the link, and the NiceMonMEGA65 checkout's `git describe`.
@@ -107,7 +109,8 @@ not the tag. It differs from the release's only in that string, which
 the host's words have too.
 
 Also look at the picture on the board's screen: `make board-run`, then
-pan and zoom with the keys, and `make board-run BOARD_STAGE=3`.
+pan and zoom with the keys, and `make board-run BOARD_STAGE=4` and
+`BOARD_STAGE=3`.
 
 ## 5. CI
 
@@ -139,34 +142,36 @@ release with the section as its text, and the files. Wait for it, and
 look at the release:
 
     gh run watch $(gh run list --workflow release.yml --limit 1 --json databaseId -q '.[0].databaseId')
-    gh release view V1.2
+    gh release view V1.3
 
 If it failed on a passing cause, such as the network, rerun it with
-`gh run rerun`. Otherwise run `make dist VERSION=V1.2` on a checkout of
+`gh run rerun`. Otherwise run `make dist VERSION=V1.3` on a checkout of
 the tag, and create the release by hand, as release.yml does:
 
-    python3 tools/release.py section V1.2 > section.md
+    python3 tools/release.py section V1.3 > section.md
     tail -n +2 section.md > notes.md
-    gh release create V1.2 --verify-tag --title "$(head -n 1 section.md)" \
-       --notes-file notes.md build/dist/nice_mandelbrot_1.2.bin \
-       build/dist/nice_mandelbrot_1.2_stage3.bin
+    gh release create V1.3 --verify-tag --title "$(head -n 1 section.md)" \
+       --notes-file notes.md build/dist/nice_mandelbrot_1.3.bin \
+       build/dist/nice_mandelbrot_1.3_stage4.bin \
+       build/dist/nice_mandelbrot_1.3_stage3.bin
 
 ## 8. The files
 
 Try the files as a user gets them: download them, copy them into the
-folder `NICE` of the SD card, and on the MEGA65 type `load
-nice_mandelbrot_1.2.bin`, then `r`, and the same for
-`nice_mandelbrot_1.2_stage3.bin`. The top right corner must say
-`NICE_MANDELBROT V1.2` in stage 4, and `nice_mandelbrot V1.2` in
+folder `NICE` of the SD card, and on the MEGA65 under NiceMonMEGA65
+V3.2 type `LOAD "NICE_MANDELBROT_1.3.BIN"`, then `SYS 0x8000`, and the
+same for `nice_mandelbrot_1.3_stage4.bin` and
+`nice_mandelbrot_1.3_stage3.bin`. The top right corner must say
+`NICE_MANDELBROT V1.3` in stages 5 and 4, and `nice_mandelbrot V1.3` in
 stage 3.
 
-    gh release download V1.2 --dir build/release/V1.2
+    gh release download V1.3 --dir build/release/V1.3
 
 Without the card at hand, `tools/nicemon.py load` of NiceMonMEGA65
 (`tools/load.py` before its V2.5.1) loads them over the link:
 
     python3 ../NiceMonMEGA65/tools/nicemon.py load --eth 192.168.1.65 --monitor \
-        build/release/V1.2/nice_mandelbrot_1.2.bin
+        build/release/V1.3/nice_mandelbrot_1.3.bin
 
 A tag is never moved, and a release is not deleted. A fix is the next
 release, or the release notes say what is wrong.

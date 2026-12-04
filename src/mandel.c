@@ -108,11 +108,15 @@ static int in_main(int32_t a, int32_t b)
     return 0;
 }
 
-int mandel_count(int32_t a, int32_t b, int max)
+// The count, and |z|^2 at the escape in *r2. Inlined in both of the
+// functions below, so that mandel_count keeps no r2.
+static inline __attribute__((always_inline))
+int escape(int32_t a, int32_t b, int max, int32_t *r2)
 {
     int32_t x = 0, y = 0;
     int n;
 
+    *r2 = 0;
     if (in_main(a, b))
         return max;
 
@@ -127,11 +131,26 @@ int mandel_count(int32_t a, int32_t b, int max)
         int32_t y2 = PROD(FRAC);
 
         if (x2 + y2 > FOUR)
+        {
+            *r2 = x2 + y2;
             break;
+        }
         y = xy2 + b;
         x = x2 - y2 + a;
     }
     return n;
+}
+
+int mandel_count(int32_t a, int32_t b, int max)
+{
+    int32_t r2;
+
+    return escape(a, b, max, &r2);
+}
+
+int mandel_escape(int32_t a, int32_t b, int max, int32_t *r2)
+{
+    return escape(a, b, max, r2);
 }
 
 // The colors of the counts outside the set, which repeat every 16:
@@ -147,6 +166,78 @@ uint32_t mandel_color(int count, int max)
     if (count >= max)
         return 0x000;           // In the set: black
     return palette[count % 16];
+}
+
+// log2(1 + i/32), i = 0 to 32, with 16 fraction bits.
+static const uint32_t log2_table[33] =
+{
+    0, 2909, 5732, 8473, 11136, 13727, 16248, 18704, 21098, 23433, 25711,
+    27936, 30109, 32234, 34312, 36346, 38336, 40286, 42196, 44068, 45904,
+    47705, 49472, 51207, 52911, 54584, 56229, 57845, 59434, 60997, 62534,
+    64047, 65536
+};
+
+// log2 of v > 0, a number of the fixed point, with 16 fraction bits:
+// the position of the highest bit, and the bits below it, which make
+// the mantissa m in [1, 2), from the table, between two of its entries
+// in a straight line. It is within 2/10000 of log2, and the same on
+// NICE and on the host, as the products are below 2^28.
+static int32_t log2_fix(int32_t v)
+{
+    int p = 30;
+    uint32_t t, i, r;
+
+    while (!(v >> p & 1))
+        --p;
+    t = ((uint32_t) v << (30 - p)) & 0x3FFFFFFFu;   // m - 1, 30 bits
+    i = t >> 25;                                   // The top 5
+    r = t >> 9 & 0xFFFFu;                          // The next 16
+    return (int32_t) ((p - FRAC) * 65536
+                      + log2_table[i]
+                      + (int32_t) ((log2_table[i + 1] - log2_table[i]) * r >> 16));
+}
+
+unsigned mandel_index5(int count, int32_t r2, int max)
+{
+    int32_t nu;
+
+    if (count >= max)
+        return INDEX5_BLACK;
+    // nu = count + 1 - log2(log2 |z|), with 16 fraction bits. log2 |z|
+    // is half of log2(r2), from 1 to 3, and as a number of the fixed
+    // point it is log2(r2) << (FRAC - 16 - 1).
+    nu = (count + 1) * 65536 - log2_fix(log2_fix(r2) << (FRAC - 17));
+    // The place in the cycle of PERIOD5 counts, 20 bits, onto the
+    // INDEX5_COLORS indexes from 1.
+    return 1u + (((uint32_t) nu & 0xFFFFFu) * INDEX5_COLORS >> 20);
+}
+
+// Component s of 12-bit color c as a byte, n * 0x11 (nice_cpu's
+// DEVICES.md §1.1).
+static uint32_t component(uint32_t c, int s)
+{
+    return (c >> (4 * s) & 0xF) * 0x11u;
+}
+
+uint32_t mandel_palette5(unsigned i)
+{
+    uint32_t t, w, c0, c1, color = 0;
+
+    if (i == INDEX5_WHITE)
+        return 0xFFFFFFu;
+    if (i == INDEX5_BLACK || i > INDEX5_COLORS)
+        return 0;
+    // Index i is at t = PERIOD5 (i - 1) / INDEX5_COLORS counts in the
+    // cycle, with 8 fraction bits: between the 16 colors of
+    // mandel_color for the counts j and j + 1, at w / 256 of the way.
+    t = (i - 1) * PERIOD5 * 256 / INDEX5_COLORS;
+    w = t & 0xFF;
+    c0 = palette[t >> 8];
+    c1 = palette[((t >> 8) + 1) % 16];
+    for (int s = 2; s >= 0; --s)
+        color = color << 8
+              | ((256 - w) * component(c0, s) + w * component(c1, s) + 128) >> 8;
+    return color;
 }
 
 // The square of the distance in RGB of two 12-bit colors.

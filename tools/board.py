@@ -14,10 +14,11 @@ screen is read, and then a break ends the program's input, as the end
 of niceemu's input does. With -s, the screen is printed at the end, as
 niceemu --screen prints it, and with --color as niceemu --color does,
 so that a run on the board can be compared with one in niceemu. --dump
-FILE writes the screen's 16000 words, as many as the chunky mode
-has, the font base, the font RAM and the character ROM, and the mode
-word to FILE as niceemu -d 0xFFFF0000:16000 -d 0xFFFFFF86:1 -d
-0xFFFE0000:16384 -d 0xFFFFFF87:1 prints them, for screenshot.py.
+FILE writes the screen's 20480 words, as many as the bitmap mode
+has, the font base, the font RAM and the character ROM, the mode word,
+and the palette of the bitmap mode to FILE as niceemu -d
+0xFFFF0000:20480 -d 0xFFFFFF86:1 -d 0xFFFE0000:16384 -d 0xFFFFFF87:1
+-d 0xFFFD2000:256 prints them, for screenshot.py.
 
 LINK is how to reach the board, as NiceMonMEGA65's tools take it:
 --eth HOST for its Ethernet port, or --port DEVICE for its debug UART.
@@ -25,7 +26,7 @@ LINK is how to reach the board, as NiceMonMEGA65's tools take it:
 NiceMonMEGA65, whose tools/ has the link, in Python with no packages.
 
 It comes from nice_chess's tools/board.py. make board-test runs stages
-2 to 4 with it, and compares the screen of --dump with the host's.
+2 to 5 with it, and compares the screen of --dump with the host's.
 
 Copyright (c) 2026 Michael Jørgensen. MIT license (see LICENSE).
 """
@@ -39,14 +40,16 @@ import sys
 import time
 
 SCREEN = 0xFFFF0000
-# The words of the 80x25 text, and of the 160x100 of the chunky mode
-# (nice_cpu's DEVICES.md §1.10)
+# The words of the 80x25 text, and of the 320x256 of the bitmap mode,
+# four to a word (nice_cpu's DEVICES.md §1.12)
 TEXT_WORDS = 2000
-SCREEN_WORDS = 16000
+SCREEN_WORDS = 20480
 # The font base, the font RAM, and the character ROM (nice_cpu's SYSTEM.md
-# §1.8), and the screen's mode word (DEVICES.md §1.10), which reads 0 on a
-# board without the chunky mode
-FONT_RANGES = [(0xFFFFFF86, 1), (0xFFFE0000, 8192), (0xFFFE2000, 8192), (0xFFFFFF87, 1)]
+# §1.8), the screen's mode word (DEVICES.md §1.10), which reads 0 on a
+# board without the chunky mode, and the palette of the bitmap mode
+# (DEVICES.md §1.12), which reads 0 on a board without it
+FONT_RANGES = [(0xFFFFFF86, 1), (0xFFFE0000, 8192), (0xFFFE2000, 8192), (0xFFFFFF87, 1),
+               (0xFFFD2000, 256)]
 
 
 # The modules of NiceMonMEGA65's tools with the debug link and the load,
@@ -157,8 +160,8 @@ class Board:
         return words
 
     def font(self) -> list[tuple[int, list[int]]]:
-        """The font base, the font RAM, the character ROM, and the mode
-        word, as (address, words). The core is paused for the read."""
+        """The font base, the font RAM, the character ROM, the mode word,
+        and the palette, as (address, words). The core is paused for the read."""
         nl = self.nicelink
         self.link.control(nl.PAUSE)
         out = [(a, self.link.read(a, n)) for a, n in FONT_RANGES]

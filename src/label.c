@@ -1,7 +1,7 @@
 /***************************************************************
- * label.c: the label in the top right corner of stages 2 to 4.
+ * label.c: the label in the top right corner of stages 2 to 5.
  *
- * In stage 4 the label is a row of glyphs of 3x5 pixels, each with a
+ * In stages 4 and 5 the label is a row of glyphs of 3x5 pixels, each with a
  * clear column after it, inside a frame of one clear pixel: 7 rows,
  * and 4 columns a character and one more. Where the name and the
  * version are wider than the screen, the version is cut at its end.
@@ -18,7 +18,7 @@
 
 static const char name[] = " nice_mandelbrot ";
 
-// Stage 4: the name in capitals, and the glyphs of 3x5 pixels, row 0
+// Stages 4 and 5: the name in capitals, and the glyphs of 3x5 pixels, row 0
 // in bits 14..12, the leftmost pixel the highest bit. A lowercase letter
 // takes the glyph of its capital, and a character without a glyph that
 // of UNKNOWN, a question mark.
@@ -33,7 +33,6 @@ static const uint16_t glyphs[] =
     0x39AA, 0x7292, 0x2AAA, 0x2ACE, 0x0007, 0x01C0, 0x0002,
 };
 #define UNKNOWN 0x6282
-#define PIXEL_COLS 160
 
 static int length(const char *s)
 {
@@ -80,7 +79,7 @@ static unsigned glyph(char c)
     return UNKNOWN;
 }
 
-int label_bit(int x, int y)
+int label_bit(int x, int y, int cols)
 {
     int name_len, version_len, i, gx;
     char c;
@@ -89,9 +88,9 @@ int label_bit(int x, int y)
         return LABEL_NONE;
     name_len = (int) sizeof name4 - 1;
     version_len = length(nice_mandelbrot_version);
-    if (4 * (name_len + version_len) + 1 > PIXEL_COLS)
-        version_len = (PIXEL_COLS - 1) / 4 - name_len;
-    x -= PIXEL_COLS - (4 * (name_len + version_len) + 1);
+    if (4 * (name_len + version_len) + 1 > cols)
+        version_len = (cols - 1) / 4 - name_len;
+    x -= cols - (4 * (name_len + version_len) + 1);
     if (x < 0)
         return LABEL_NONE;
     if (x == 0 || y == 0 || y == LABEL_ROWS4 - 1)
@@ -106,8 +105,15 @@ int label_bit(int x, int y)
 
 uint32_t label_pixel(int x, int y, uint32_t word)
 {
-    int bit = label_bit(x, y);
+    int bit = label_bit(x, y, COLS4);
 
     return bit == LABEL_NONE ? word
          : mandel_pixel4(bit ? LABEL_FG : LABEL_BG);
+}
+
+unsigned label_index5(int x, int y, unsigned index)
+{
+    int bit = label_bit(x, y, COLS5);
+
+    return bit == LABEL_NONE ? index : bit ? INDEX5_WHITE : INDEX5_BLACK;
 }

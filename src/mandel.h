@@ -40,6 +40,10 @@
 // or max, for c = a + ib.
 int mandel_count(int32_t a, int32_t b, int max);
 
+// The same count, and in *r2 the |z|^2 that escaped, above 4, or 0 for
+// a count of max.
+int mandel_escape(int32_t a, int32_t b, int max, int32_t *r2);
+
 // The real part of the points of column col.
 static inline int32_t mandel_re(int col)
 {
@@ -127,6 +131,41 @@ static inline uint32_t mandel_glyph3(unsigned code, int r)
 static inline uint32_t mandel_pixel4(uint32_t color)
 {
     return color << 20;
+}
+
+// Stage 5: the bitmap mode of the screen (nice_cpu's DEVICES.md §1.12),
+// 320x256 points, each 4x4 pixels, square, which fill the 1280x1024 of
+// the screen's 32 rows. A point is a byte, the index of its color in
+// the palette of 256 colors of 24 bits, and a screen word holds four,
+// the leftmost in bits 7..0. view.h places the points.
+//
+// The colors are smooth: a point outside the set has the count
+// nu = n + 1 - log2(log2 |z|), with n its count and z where it escaped,
+// a number that grows without steps from point to point. Its place in
+// a cycle of PERIOD5 counts picks one of the INDEX5_COLORS indexes from
+// 1, whose colors go through the 16 colors of mandel_color, at a count
+// apart, as in the other stages, and between them in steps. Index 0 is
+// black, the set and the label's background, and index INDEX5_WHITE
+// white, the label.
+#define COLS5 320
+#define ROWS5 256
+#define PALETTE5_SIZE 256
+#define PERIOD5 16
+#define INDEX5_COLORS 254u
+#define INDEX5_BLACK 0u
+#define INDEX5_WHITE 255u
+
+// The palette index of a count, with the r2 of mandel_escape, of a
+// highest count max.
+unsigned mandel_index5(int count, int32_t r2, int max);
+
+// The color of palette index i, 0x00RRGGBB.
+uint32_t mandel_palette5(unsigned i);
+
+// The screen word of four points, p[0] the leftmost.
+static inline uint32_t mandel_word5(const unsigned p[4])
+{
+    return p[0] | p[1] << 8 | p[2] << 16 | p[3] << 24;
 }
 
 #endif
