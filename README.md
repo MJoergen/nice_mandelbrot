@@ -24,16 +24,15 @@ on the MEGA65 (The chunky mode and The bitmap mode, below). A release
 also has stage 3 as `nice_mandelbrot_1.2_stage3.bin`, from V1.2 on, for
 NiceMonMEGA65 V2.1 or later, and for the Nexys4DDR, and from V1.3 on
 stage 4 as `nice_mandelbrot_1.3_stage4.bin`. Copy the file into the
-folder `NICE` of the SD card. Under NiceMonMEGA65 V3.x, which starts in
-BASIC, type
+folder `NICE` of the SD card, and at BASIC's `READY.` type, with the
+file's name,
 
-    LOAD "NICE_MANDELBROT_1.3.BIN"
-    SYS 0x8000
+    RUN "NICE_MANDELBROT_1.3.BIN"
 
-and under V2.x, at the monitor's prompt,
-
-    load nice_mandelbrot_1.2.bin
-    r
+which loads the file and runs it, as `LOAD "NICE_MANDELBROT_1.3.BIN"`
+and then `SYS 0x8000` do. NiceMonMEGA65 starts in BASIC from its
+V2.2.1 on. Before that, its monitor took commands instead:
+`load nice_mandelbrot_1.2.bin`, then `r`.
 
 [RELEASE_NOTES.md](RELEASE_NOTES.md) lists what each release changed,
 and [docs/RELEASE.md](docs/RELEASE.md) says how a release is made.
