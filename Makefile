@@ -5,9 +5,9 @@
 # NICE_CPU=DIR and NICEEMU=PATH use local copies instead.
 # make help lists the targets.
 
-NICE_CPU_TAG          := V3.2
-NICEEMU_SHA256        := 74aad4884f04683a0c2784f5378f7b71270c0a49ac5de1643ac13862d5b27d4b
-NICEEMU_WINDOW_SHA256 := f5292899f7f1bc5e24bf496ce2f0880c19a8b27bd8c306a212ec578159ef35a2
+NICE_CPU_TAG          := V3.3
+NICEEMU_SHA256        := e1a77d051c66a1d50469c76f7991f9d66b47f5c4d0306826521d0a626c7a9f22
+NICEEMU_WINDOW_SHA256 := 3d8b6d09249355a078dc666f89f0ad7cddf653eb7a4883a5b844a5bf44391f5a
 
 NICE_CPU       ?= deps/nice_cpu-$(NICE_CPU_TAG)
 NICEEMU        ?= deps/niceemu-$(NICE_CPU_TAG)-x86_64-linux/niceemu
