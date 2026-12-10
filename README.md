@@ -4,8 +4,10 @@ The classic Mandelbrot rendering, on the NICE CPU.
 
 The program runs on [NiceMonMEGA65](https://github.com/MJoergen/NiceMonMEGA65),
 the [NICE CPU](https://github.com/MJoergen/nice_cpu) on the MEGA65, and in
-`niceemu`. It is written in C first, and later in NICE BASIC, the
-interpreter planned for the ROM of NiceMonMEGA65.
+`niceemu`. It is written in C. The same picture in BASIC, the
+interpreter in NiceMonMEGA65's ROM, is `mandelbrot.bas` in its
+[examples_basic](https://github.com/MJoergen/NiceMonMEGA65/tree/main/examples_basic)
+from its V3.3 on, with `mandelc.bas`, which calls its inner loop in C.
 
 ![Stage 5, the Mandelbrot set at 320×256 in the bitmap mode](docs/stage5.png)
 
