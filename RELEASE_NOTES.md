@@ -10,6 +10,44 @@ A release is named `Vmajor.minor`, and its file is
 Each section names the nice_cpu tag the release is built with, and the
 NiceMonMEGA65 release it was checked on.
 
+## V1.3 (2026-12-13)
+
+The Mandelbrot set at 320×256 in the bitmap mode of the screen, twice as
+fine in each direction as V1.2, over the whole screen, and in smooth
+colors. The keys are those of V1.2.
+
+**What it needs**
+
+- `nice_mandelbrot_1.3.bin` needs NiceMonMEGA65 V3.2 or later, on the
+  MEGA65, whose screen has the bitmap mode. Copy it into the folder
+  `NICE` of the SD card, and at BASIC's `READY.` type
+  `RUN "NICE_MANDELBROT_1.3.BIN"`. Without the mode, as under an older
+  release or on the Nexys4DDR, it says so and returns.
+- `nice_mandelbrot_1.3_stage4.bin` is V1.2's picture, in the chunky mode,
+  for NiceMonMEGA65 V2.3 or later, on the MEGA65.
+- `nice_mandelbrot_1.3_stage3.bin` is V1.1's picture, with the octants,
+  for NiceMonMEGA65 V2.1 or later, on the MEGA65 and the Nexys4DDR.
+- Before NiceMonMEGA65 V2.2.1, which starts in BASIC, type
+  `load` and the file's name, then `r`, instead of `RUN`.
+
+**What changed**
+
+- The file is stage 5: 320×256 points, each 4×4 pixels, which fill the
+  1280×1024 of the screen's 32 rows. The imaginary part now runs from
+  −1.2 to 1.2 at the start. The whole set takes some 0.79 s on the
+  MEGA65 (51 million instructions).
+- The colors are smooth: they go through those of V1.2 in 254 steps,
+  without bands.
+- A pan moves 32 points, still a tenth of the width. The deepest zoom is
+  17 zooms in, where the points are as close as at V1.2's 18. A view all
+  inside a small copy of the set there can take about a minute, and a key
+  that moves the view still starts the new picture within some 0.3 s.
+- A release has three files: V1.2's stage 4 is there too, as
+  `nice_mandelbrot_1.3_stage4.bin`.
+
+Built with nice_cpu V3.3. Checked on the MEGA65 under a development
+build of NiceMonMEGA65 after its V3.3, which calls itself V3.3.1.
+
 ## V1.2 (2026-11-21)
 
 The Mandelbrot set at 160×100 in the chunky mode of the screen: each

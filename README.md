@@ -147,7 +147,7 @@ to the console and returns 1, and the screen stays as it was.
 
 The font is not shown in the mode, so the label in the top right corner
 is drawn in the points, in capitals of 3×5 points, white on black:
-`NICE_MANDELBROT V1.2`.
+`NICE_MANDELBROT V1.3`.
 
 ### The bitmap mode
 
@@ -171,7 +171,7 @@ stages, a count apart, and between them in steps. So the bands of the
 other stages become gradients. Index 0 is black, the set, and index 255
 white, for the label. The logarithms are in the fixed point, from a
 table of 33 entries, within 2/10000 of log₂, so the host computes the
-same indexes as the NICE builds. They take some 100 instructions a
+same indexes as the NICE builds. They take some 130 instructions a
 point outside the set. The program writes all 256 colors before it
 draws, after it has cleared the screen, whose text would otherwise show
 as points.
@@ -305,8 +305,9 @@ inside −4 to 4 on both axes, where the fixed point cannot overflow
 Deep views take longer. The points of the main cardioid and the
 period-2 bulb cost nothing (Status, below), but a view all inside
 another part of the set, such as a small copy of it, at the deepest zoom
-is 5.9 million iterations, some 4 s on the board. A key still takes
-effect after the row of cells being drawn, some 0.2 s.
+is 5.9 million iterations in stage 2, some 4 s on the board, and 110
+million in stage 5, about a minute. A key still takes effect after the
+row being drawn, some 0.2 s in stage 2, and 0.3 s in stage 5.
 
 The files:
 
@@ -349,18 +350,18 @@ The files:
 Stages 1 to 5 are written and run in niceemu, stages 2 to 5 with pan
 and zoom. Stage 5 is the file of a release from V1.3 on, with stages 4 and
 3 beside it; `make board-test` runs stages 2 to 5 on the board, under
-NiceMonMEGA65 V3.2, where stages 3 and 4 draw the whole set in 0.15 s,
-and stage 5 in 0.79 s. The NICE BASIC version is not written yet.
-In niceemu, stages 2 to 4 with the label of V1.0, and stage 5 with the
-label of a build after V1.2:
+a build of NiceMonMEGA65 after its V3.3, where stages 3 and 4 draw the
+whole set in some 0.15 s, and stage 5 in 0.79 s. The BASIC version is in
+NiceMonMEGA65 (above).
+In niceemu, with the label of V1.3:
 
 | Stage | Count | Per point | Instructions | At 54 million a second | Without the test |
 |---|---|---|---|---|---|
-| 1, 80×25 | 152 085 | 76 | 1 252 824 | ≈ 0.023 s | 6 077 411 |
-| 2, 80×50 | 297 888 | 74 | 2 366 225 | ≈ 0.044 s | 11 937 338 |
-| 3, 160×100 | 1 191 390 | 74 | 10 592 221 | ≈ 0.20 s | 49 041 256 |
-| 4, 160×100 chunky | 1 191 390 | 74 | 9 773 295 | ≈ 0.18 s | 48 222 330 |
-| 5, 320×256 bitmap | 4 829 349 | 59 | 51 020 203 | ≈ 0.94 s | 204 669 954 |
+| 1, 80×25 | 152 085 | 76 | 1 243 430 | ≈ 0.023 s | 6 075 432 |
+| 2, 80×50 | 297 888 | 74 | 2 349 522 | ≈ 0.044 s | 11 931 310 |
+| 3, 160×100 | 1 191 390 | 74 | 10 551 701 | ≈ 0.20 s | 49 039 253 |
+| 4, 160×100 chunky | 1 191 390 | 74 | 9 715 637 | ≈ 0.18 s | 48 203 189 |
+| 5, 320×256 bitmap | 4 829 349 | 59 | 51 011 493 | ≈ 0.94 s | 204 594 960 |
 
 The count is the total of the points' counts, as the programs report it
 under `iterations`: a point in the main cardioid or the period-2 bulb
@@ -369,9 +370,9 @@ counts as 256, though the test before the loop
 about 40 instructions per iteration, and the test makes them some 5
 times faster, with the same picture, word for word. In the view of
 `make test` after the keys, near the border at zoom level 3, it is 15
-times faster: 3 616 617 instructions, from 55 509 627, and in stage 3
-14 times: 16 176 405, from 223 681 435, and in stage 4 too:
-15 366 636, from 222 871 666. Stage 4 computes the points of stage 3,
+times faster: 3 569 547 instructions, from 55 503 599, and in stage 3
+14 times: 15 999 716, from 223 679 432, and in stage 4 too:
+15 172 809, from 222 852 525. Stage 4 computes the points of stage 3,
 and so has the same counts. The rate of 54
 million instructions a second on the MEGA65 is the one nice_chess
 measures.
@@ -380,8 +381,10 @@ the clock: stage 2 copies the character ROM, and stage 3 its first half
 and the octants. Stage 4 writes no font, and needs no choice of two
 colors a cell, so it runs some 8% fewer instructions than stage 3.
 Stage 5 has five times the points of stage 4, and its smooth colors
-cost some 16% of its instructions. The label in the
-top right corner costs some 20 000 instructions a picture.
+cost some 17% of its instructions. The label in the
+top right corner costs some 8000 instructions a picture in stages 2 and
+3, and in the points of stages 4 and 5 some 370 000 and 1.5 million, 4%
+and 3% of the picture's.
 
 ## License
 
