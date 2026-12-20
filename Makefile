@@ -5,9 +5,9 @@
 # NICE_CPU=DIR and NICEEMU=PATH use local copies instead.
 # make help lists the targets.
 
-NICE_CPU_TAG          := V3.3
-NICEEMU_SHA256        := e1a77d051c66a1d50469c76f7991f9d66b47f5c4d0306826521d0a626c7a9f22
-NICEEMU_WINDOW_SHA256 := 3d8b6d09249355a078dc666f89f0ad7cddf653eb7a4883a5b844a5bf44391f5a
+NICE_CPU_TAG          := V4.0
+NICEEMU_SHA256        := 44fdff55bc9659cf3cfb52a969c745aa031064c4977ce97c6ee658f89df49bdd
+NICEEMU_WINDOW_SHA256 := d272b25b0b690c817e602443e9920903f1bce304e6ae749ef0aa91f5d6e09d93
 
 NICE_CPU       ?= deps/nice_cpu-$(NICE_CPU_TAG)
 NICEEMU        ?= deps/niceemu-$(NICE_CPU_TAG)-x86_64-linux/niceemu
@@ -32,7 +32,8 @@ RELEASE_URL = https://github.com/MJoergen/nice_cpu/releases/download/$(NICE_CPU_
 # NICE: optimized for speed, without the bounds checks of wasm's memory
 # accesses, which this program makes few of.
 NICEFLAGS = -O 2 -D NDEBUG --no-bounds-checks --trust-alignment --symbols
-# The MEGA65: the same, built for the monitor, which loads it at 0x8000.
+# The MEGA65: the same, built for the monitor, which loads it at 0x40000
+# (0x8000 before nice_cpu V4.0 and NiceMonMEGA65 V4.0).
 MONFLAGS  = $(NICEFLAGS) --monitor
 HOSTFLAGS = -O2 -W -Wall -Wextra
 
@@ -58,8 +59,8 @@ help:
 	@echo "               (fetches niceemu's window build into deps/)"
 	@echo "  make screenshot  draw the screens of stages 2 to 5 in niceemu as docs/stageN.png"
 	@echo "               (needs Pillow)"
-	@echo "  make dist    the files of a release in build/dist/: nice_mandelbrot_1.3.bin, stage 5,"
-	@echo "               nice_mandelbrot_1.3_stage4.bin, and nice_mandelbrot_1.3_stage3.bin (VERSION=V1.3)"
+	@echo "  make dist    the files of a release in build/dist/: nice_mandelbrot_2.0.bin, stage 5,"
+	@echo "               nice_mandelbrot_2.0_stage4.bin, and nice_mandelbrot_2.0_stage3.bin (VERSION=V2.0)"
 	@echo "  make clean   remove build/"
 	@echo "  make distclean   remove build/ and deps/"
 	@echo ""
@@ -73,7 +74,7 @@ help:
 	@echo "  NICE_CPU=DIR and NICEEMU=PATH use local copies of nice_cpu and niceemu."
 	@echo ""
 	@echo "The MEGA65 builds are build/mega65/stageN.bin, which NiceMonMEGA65's"
-	@echo "monitor loads at 0x8000."
+	@echo "monitor loads at 0x40000."
 
 # The NICE builds depend on the toolchain: its directory and commit, in
 # a file that changes only when they do, so that a new pin or another
@@ -107,7 +108,7 @@ build/host/mandel_host: src/host.c $(CORE) $(HEADERS)
 	@mkdir -p $(@D)
 	$(CC) $(HOSTFLAGS) -o $@ src/host.c $(CORE)
 
-# nice_cpu's stand-in for a monitor at 0, which runs a program at 0x8000
+# nice_cpu's stand-in for a monitor at 0, which runs a program at 0x40000
 # as the monitor does, so that the MEGA65 builds run in niceemu too,
 # joined after it (a .bin file is address and word pairs).
 build/nice/monstub.bin: $(TOOLCHAIN)
