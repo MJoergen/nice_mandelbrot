@@ -25,13 +25,13 @@ tag.
 - An annotated tag, whose message is the tag's section of
   [RELEASE_NOTES.md](../RELEASE_NOTES.md).
 - A GitHub release with that section as its text, and three files for
-  NiceMonMEGA65's monitor: `nice_mandelbrot_1.3.bin`, stage 5, which
-  needs the bitmap mode of NiceMonMEGA65 V3.2 or later on the MEGA65,
-  `nice_mandelbrot_1.3_stage4.bin`, stage 4, which needs the chunky
-  mode of V2.3 or later on the MEGA65, and
-  `nice_mandelbrot_1.3_stage3.bin`, stage 3, for NiceMonMEGA65 V2.1 or
-  later and the Nexys4DDR. Their names are long names, which the
-  monitor's `load` takes from the SD card from NiceMonMEGA65 V2.1 on.
+  NiceMonMEGA65's monitor: `nice_mandelbrot_2.0.bin`, stage 5, in the
+  bitmap mode, `nice_mandelbrot_2.0_stage4.bin`, stage 4, in the chunky
+  mode, both on the MEGA65, and `nice_mandelbrot_2.0_stage3.bin`, stage
+  3, also for the Nexys4DDR. From V2.0 on they are built for a program
+  at `0x40000`, and need NiceMonMEGA65 V4.0 or later; up to V1.3 they
+  were at `0x8000`, for an older NiceMonMEGA65: stage 5 for V3.2 or
+  later, stage 4 for V2.3 or later, and stage 3 for V2.1 or later.
   Up to V1.1, a release had one file, stage 2 in V1.0 and stage 3 in
   V1.1, and V1.2 had two, stage 4 and stage 3.
 
@@ -48,7 +48,8 @@ tag.
   (`PORT=DEVICE`), and a checkout of NiceMonMEGA65 for its tools
   (`NICEMON=DIR`, `../NiceMonMEGA65` by default). Stage 5 needs the
   bitmap mode of the screen, which NiceMonMEGA65 has from V3.2 on, so
-  `make board-test` needs that monitor or a later one.
+  `make board-test` needs that monitor or a later one, and from V2.0
+  on, whose programs run at `0x40000`, NiceMonMEGA65 V4.0 or later.
 
 ## 1. Prepare
 
@@ -142,36 +143,36 @@ release with the section as its text, and the files. Wait for it, and
 look at the release:
 
     gh run watch $(gh run list --workflow release.yml --limit 1 --json databaseId -q '.[0].databaseId')
-    gh release view V1.3
+    gh release view V2.0
 
 If it failed on a passing cause, such as the network, rerun it with
-`gh run rerun`. Otherwise run `make dist VERSION=V1.3` on a checkout of
+`gh run rerun`. Otherwise run `make dist VERSION=V2.0` on a checkout of
 the tag, and create the release by hand, as release.yml does:
 
-    python3 tools/release.py section V1.3 > section.md
+    python3 tools/release.py section V2.0 > section.md
     tail -n +2 section.md > notes.md
-    gh release create V1.3 --verify-tag --title "$(head -n 1 section.md)" \
-       --notes-file notes.md build/dist/nice_mandelbrot_1.3.bin \
-       build/dist/nice_mandelbrot_1.3_stage4.bin \
-       build/dist/nice_mandelbrot_1.3_stage3.bin
+    gh release create V2.0 --verify-tag --title "$(head -n 1 section.md)" \
+       --notes-file notes.md build/dist/nice_mandelbrot_2.0.bin \
+       build/dist/nice_mandelbrot_2.0_stage4.bin \
+       build/dist/nice_mandelbrot_2.0_stage3.bin
 
 ## 8. The files
 
 Try the files as a user gets them: download them, copy them into the
 folder `NICE` of the SD card, and on the MEGA65 under NiceMonMEGA65
-V3.2 type `LOAD "NICE_MANDELBROT_1.3.BIN"`, then `SYS 0x8000`, and the
-same for `nice_mandelbrot_1.3_stage4.bin` and
-`nice_mandelbrot_1.3_stage3.bin`. The top right corner must say
-`NICE_MANDELBROT V1.3` in stages 5 and 4, and `nice_mandelbrot V1.3` in
+V4.0 type `LOAD "NICE_MANDELBROT_2.0.BIN"`, then `SYS 0x40000`, and the
+same for `nice_mandelbrot_2.0_stage4.bin` and
+`nice_mandelbrot_2.0_stage3.bin`. The top right corner must say
+`NICE_MANDELBROT V2.0` in stages 5 and 4, and `nice_mandelbrot V2.0` in
 stage 3.
 
-    gh release download V1.3 --dir build/release/V1.3
+    gh release download V2.0 --dir build/release/V2.0
 
 Without the card at hand, `tools/nicemon.py load` of NiceMonMEGA65
 (`tools/load.py` before its V2.5.1) loads them over the link:
 
     python3 ../NiceMonMEGA65/tools/nicemon.py load --eth 192.168.1.65 --monitor \
-        build/release/V1.3/nice_mandelbrot_1.3.bin
+        build/release/V2.0/nice_mandelbrot_2.0.bin
 
 A tag is never moved, and a release is not deleted. A fix is the next
 release, or the release notes say what is wrong.

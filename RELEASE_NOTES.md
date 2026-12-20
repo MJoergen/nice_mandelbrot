@@ -10,6 +10,39 @@ A release is named `Vmajor.minor`, and its file is
 Each section names the nice_cpu tag the release is built with, and the
 NiceMonMEGA65 release it was checked on.
 
+## V2.0 (2026-12-20)
+
+The pictures of V1.3, built for NiceMonMEGA65 V4.0, which runs a program
+at `0x40000`, where it was at `0x8000`. A new major version, as the files
+of V2.0 run only under NiceMonMEGA65 V4.0 or later, and those of V1.3
+only under older releases.
+
+**What it needs**
+
+- NiceMonMEGA65 V4.0 or later. Copy `nice_mandelbrot_2.0.bin` into the
+  folder `NICE` of the SD card, and at BASIC's `READY.` type
+  `RUN "NICE_MANDELBROT_2.0.BIN"`, or `LOAD` it and `SYS 0x40000`.
+- `nice_mandelbrot_2.0.bin`, stage 5 in the bitmap mode, and
+  `nice_mandelbrot_2.0_stage4.bin`, stage 4 in the chunky mode, are for
+  the MEGA65. On the Nexys4DDR, which has neither mode, they say so and
+  return.
+- `nice_mandelbrot_2.0_stage3.bin`, with the octants, is for the MEGA65
+  and the Nexys4DDR.
+- Under NiceMonMEGA65 V3.5 or before, take the files of V1.3.
+
+**What changed**
+
+- The files start at `0x40000`, as nice_cpu V4.0 builds a program
+  under a monitor
+  ([nice_cpu#257](https://github.com/MJoergen/nice_cpu/issues/257)).
+  The pictures, the keys, and the times are those of V1.3: the whole
+  set takes some 0.78 s on the MEGA65 in stage 5.
+
+Built with nice_cpu V4.0. Checked on the MEGA65 R6 under NiceMonMEGA65
+V4.0.1, and stage 3, with and without keys, on the Nexys4DDR under the
+same release, where stages 4 and 5 say that its screen has no mode for
+them.
+
 ## V1.3 (2026-12-13)
 
 The Mandelbrot set at 320×256 in the bitmap mode of the screen, twice as

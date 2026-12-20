@@ -18,23 +18,27 @@ right corner.
 ## Download
 
 Each [release](https://github.com/MJoergen/nice_mandelbrot/releases)
-has a file for the MEGA65, such as `nice_mandelbrot_1.2.bin` of V1.2:
+has a file for the MEGA65, such as `nice_mandelbrot_2.0.bin` of V2.0:
 stage 2 in V1.0, stage 3 in V1.1, stage 4, in the chunky mode, in
-V1.2, and stage 5, in the bitmap mode, from V1.3 on.
-Stage 5 needs NiceMonMEGA65 V3.2 or later, and stage 4 V2.3 or later,
-on the MEGA65 (The chunky mode and The bitmap mode, below). A release
-also has stage 3 as `nice_mandelbrot_1.2_stage3.bin`, from V1.2 on, for
-NiceMonMEGA65 V2.1 or later, and for the Nexys4DDR, and from V1.3 on
-stage 4 as `nice_mandelbrot_1.3_stage4.bin`. Copy the file into the
-folder `NICE` of the SD card, and at BASIC's `READY.` type, with the
-file's name,
+V1.2, and stage 5, in the bitmap mode, from V1.3 on. A release also has
+stage 3 as `nice_mandelbrot_2.0_stage3.bin`, from V1.2 on, for the
+Nexys4DDR, and from V1.3 on stage 4 as
+`nice_mandelbrot_2.0_stage4.bin`.
 
-    RUN "NICE_MANDELBROT_1.3.BIN"
+The files of V2.0 and later need NiceMonMEGA65 V4.0 or later, which
+runs a program at `0x40000`, where it was at `0x8000` (nice_cpu V4.0).
+Under an older NiceMonMEGA65, take the files of V1.3, whose stage 5
+needs V3.2 or later, and stage 4 V2.3 or later, on the MEGA65, and stage
+3 V2.1 or later (The chunky mode and The bitmap mode, below). Copy the
+file into the folder `NICE` of the SD card, and at BASIC's `READY.`
+type, with the file's name,
 
-which loads the file and runs it, as `LOAD "NICE_MANDELBROT_1.3.BIN"`
-and then `SYS 0x8000` do. NiceMonMEGA65 starts in BASIC from its
-V2.2.1 on. Before that, its monitor took commands instead:
-`load nice_mandelbrot_1.2.bin`, then `r`.
+    RUN "NICE_MANDELBROT_2.0.BIN"
+
+which loads the file and runs it, as `LOAD "NICE_MANDELBROT_2.0.BIN"`
+and then `SYS 0x40000` do (`SYS 0x8000` before NiceMonMEGA65 V4.0).
+NiceMonMEGA65 starts in BASIC from its V2.2.1 on. Before that, its
+monitor took commands instead: `load nice_mandelbrot_1.2.bin`, then `r`.
 
 [RELEASE_NOTES.md](RELEASE_NOTES.md) lists what each release changed,
 and [docs/RELEASE.md](docs/RELEASE.md) says how a release is made.
@@ -147,7 +151,7 @@ to the console and returns 1, and the screen stays as it was.
 
 The font is not shown in the mode, so the label in the top right corner
 is drawn in the points, in capitals of 3×5 points, white on black:
-`NICE_MANDELBROT V1.3`.
+`NICE_MANDELBROT V2.0`.
 
 ### The bitmap mode
 
@@ -231,14 +235,14 @@ Notes on the estimate:
 ## Building and running
 
 Stages 1 to 5 build with the toolchain of
-[nice_cpu](https://github.com/MJoergen/nice_cpu) V3.3, which `make deps`
+[nice_cpu](https://github.com/MJoergen/nice_cpu) V4.0, which `make deps`
 fetches into `deps/`, with niceemu from that release's files, and need
 clang with the wasm32 target, `wasm-ld`, and `llvm-ar`. `NICE_CPU=DIR`
 and `NICEEMU=PATH` use a local checkout and niceemu instead.
 
-    make deps    # nice_cpu V3.3 and niceemu V3.3 into deps/
+    make deps    # nice_cpu V4.0 and niceemu V4.0 into deps/
     make all     # build/nice/stageN.bin for niceemu, build/mega65/stageN.bin
-                 # for the MEGA65's monitor at 0x8000, build/host/mandel_host
+                 # for the MEGA65's monitor at 0x40000, build/host/mandel_host
     make test    # both NICE builds of each stage in niceemu, their screens
                  # and glyphs, mode, or palette compared with the host's, also
                  # after a series of keys
@@ -247,9 +251,9 @@ and `NICEEMU=PATH` use a local checkout and niceemu instead.
                  # for stages 3 to 5; fetches niceemu's window build)
     make screenshot  # docs/stage2.png to docs/stage5.png, the screens in niceemu
                  # (needs Pillow)
-    make dist    # build/dist/nice_mandelbrot_1.3.bin, stage 5,
-                 # nice_mandelbrot_1.3_stage4.bin, and nice_mandelbrot_1.3_stage3.bin,
-                 # the files of a release (VERSION=V1.3)
+    make dist    # build/dist/nice_mandelbrot_2.0.bin, stage 5,
+                 # nice_mandelbrot_2.0_stage4.bin, and nice_mandelbrot_2.0_stage3.bin,
+                 # the files of a release (VERSION=V2.0)
 
 On the MEGA65 under NiceMonMEGA65's monitor, with a checkout of
 NiceMonMEGA65 for its tools (`NICEMON=DIR`, `../NiceMonMEGA65` by
@@ -260,8 +264,9 @@ UART (`PORT=DEVICE`):
     make board-test      # stages 2 to 5 on the board, their screens compared with the host's
     make release-check   # board-test, and the stamp of a release (docs/RELEASE.md)
 
-Stage 4 of `board-test` needs NiceMonMEGA65 V2.3 on the MEGA65, with
-the chunky mode, and stage 5 V3.2, with the bitmap mode. The board
+The builds run under NiceMonMEGA65 V4.0 or later, which runs a program
+at `0x40000`, on the MEGA65, whose screen has the chunky mode of stage
+4 and the bitmap mode of stage 5. The board
 targets take the tools of NiceMonMEGA65 V2.5.1 and later, in
 `tools/lib/`, and those of older releases.
 
@@ -350,18 +355,18 @@ The files:
 Stages 1 to 5 are written and run in niceemu, stages 2 to 5 with pan
 and zoom. Stage 5 is the file of a release from V1.3 on, with stages 4 and
 3 beside it; `make board-test` runs stages 2 to 5 on the board, under
-a build of NiceMonMEGA65 after its V3.3, where stages 3 and 4 draw the
-whole set in some 0.15 s, and stage 5 in 0.79 s. The BASIC version is in
+NiceMonMEGA65 V4.0.1, where stages 3 and 4 draw the whole set in some
+0.15 s, and stage 5 in 0.78 s. The BASIC version is in
 NiceMonMEGA65 (above).
-In niceemu, with the label of V1.3:
+In niceemu, with the label of V2.0:
 
 | Stage | Count | Per point | Instructions | At 54 million a second | Without the test |
 |---|---|---|---|---|---|
-| 1, 80×25 | 152 085 | 76 | 1 243 430 | ≈ 0.023 s | 6 075 432 |
-| 2, 80×50 | 297 888 | 74 | 2 349 522 | ≈ 0.044 s | 11 931 310 |
-| 3, 160×100 | 1 191 390 | 74 | 10 551 701 | ≈ 0.20 s | 49 039 253 |
-| 4, 160×100 chunky | 1 191 390 | 74 | 9 715 637 | ≈ 0.18 s | 48 203 189 |
-| 5, 320×256 bitmap | 4 829 349 | 59 | 51 011 493 | ≈ 0.94 s | 204 594 960 |
+| 1, 80×25 | 152 085 | 76 | 1 241 921 | ≈ 0.023 s | 6 073 433 |
+| 2, 80×50 | 297 888 | 74 | 2 346 599 | ≈ 0.043 s | 11 927 415 |
+| 3, 160×100 | 1 191 390 | 74 | 10 541 660 | ≈ 0.20 s | 49 025 308 |
+| 4, 160×100 chunky | 1 191 390 | 74 | 9 704 591 | ≈ 0.18 s | 48 188 239 |
+| 5, 320×256 bitmap | 4 829 349 | 59 | 51 013 762 | ≈ 0.94 s | 204 597 229 |
 
 The count is the total of the points' counts, as the programs report it
 under `iterations`: a point in the main cardioid or the period-2 bulb
@@ -370,9 +375,9 @@ counts as 256, though the test before the loop
 about 40 instructions per iteration, and the test makes them some 5
 times faster, with the same picture, word for word. In the view of
 `make test` after the keys, near the border at zoom level 3, it is 15
-times faster: 3 569 547 instructions, from 55 503 599, and in stage 3
-14 times: 15 999 716, from 223 679 432, and in stage 4 too:
-15 172 809, from 222 852 525. Stage 4 computes the points of stage 3,
+times faster: 3 568 635 instructions, from 55 499 704, and in stage 3
+14 times: 15 997 700, from 223 665 487, and in stage 4 too:
+15 169 788, from 222 837 575. Stage 4 computes the points of stage 3,
 and so has the same counts. The rate of 54
 million instructions a second on the MEGA65 is the one nice_chess
 measures.
